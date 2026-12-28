@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miami Residence — דשבורד קמפיינים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb;--s1:#fff;--s2:#f0f2f8;--s3:#e8ebf5;--border:#e2e6f0;--border2:#cdd3e8;
+  --brand:#5b4fcf;--brand2:#7b6fe8;--brandSoft:rgba(91,79,207,.09);
+  --green:#10b981;--red:#ef4444;--orange:#f59e0b;--teal:#0ea5a4;
+  --text:#1a1d2e;--text2:#4b5280;--text3:#8b91b0;--text4:#bcc2d8;
+  --c-forms:#5b4fcf;--c-wa:#16a34a;--c-rm:#f59e0b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select{font-family:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 28px 60px}
+
+/* HEADER */
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#5b4fcf,#9b8ff8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 6px 18px rgba(91,79,207,.28)}
+.h-title{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.h-sub{font-size:12.5px;color:var(--text2);margin-top:2px}
+.h-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--s1);color:var(--text2);transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--border2);color:var(--text)}
+.btn-primary{background:linear-gradient(135deg,#5b4fcf,#7b6fe8);color:#fff;border:none;box-shadow:0 4px 14px rgba(91,79,207,.3)}
+.btn-primary:hover{color:#fff;filter:brightness(1.05)}
+
+/* GOOGLE-STYLE FILTER BAR */
+.fbar{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(91,79,207,.05);position:sticky;top:8px;z-index:40}
+.fbar .ico{color:var(--text3);font-size:15px;padding:0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--border);border-radius:999px;padding:6px 8px 6px 12px;font-size:12.5px;color:var(--text);cursor:pointer;user-select:none;position:relative}
+.chip:hover{border-color:var(--border2)}
+.chip b{font-weight:700;color:var(--brand)}
+.chip .x{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px}
+.chip .x:hover{background:var(--s3);color:var(--text)}
+.chip.date{background:var(--brandSoft);border-color:rgba(91,79,207,.25)}
+.chip.add{background:transparent;border-style:dashed;color:var(--text2);padding-left:12px}
+.search{flex:1;min-width:160px;border:none;outline:none;font-size:13px;padding:6px 8px;background:transparent;color:var(--text)}
+.clear-all{font-size:12px;color:var(--brand);cursor:pointer;font-weight:600;padding:4px 8px}
+
+.pop{position:absolute;top:calc(100% + 6px);right:0;background:var(--s1);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(26,29,46,.14);padding:10px;min-width:240px;z-index:60;display:none;cursor:default}
+.pop.show{display:block}
+.pop h4{font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.06em;margin:4px 6px 6px}
+.opt{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:13px;cursor:pointer}
+.opt:hover{background:var(--s2)}
+.opt.on{color:var(--brand);font-weight:600}
+.opt input{accent-color:var(--brand)}
+.opt .cnt{margin-right:auto;font-size:11px;color:var(--text3)}
+.pop-foot{display:flex;justify-content:flex-start;gap:6px;border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
+.date-pop{min-width:520px}
+.date-grid{display:grid;grid-template-columns:180px 1fr;gap:10px}
+.date-grid .presets{border-left:1px solid var(--border);padding-left:8px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mbtn{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--s1);font-size:12.5px;cursor:pointer;text-align:center;color:var(--text2)}
+.mbtn:hover{border-color:var(--border2)}
+.mbtn.has{color:var(--text);font-weight:600}
+.mbtn.has::after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--green);margin:3px auto 0}
+.mbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.mbtn.on::after{background:#fff}
+.custom{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--text2)}
+.custom input{border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12.5px;color:var(--text)}
+
+/* NOTICE */
+.notice{display:none;margin-top:12px;background:#fff8eb;border:1px solid #fbe3b5;color:#7a5410;border-radius:12px;padding:11px 14px;font-size:12.8px;line-height:1.6}
+.notice.show{display:flex;gap:10px;align-items:flex-start}
+.notice b{color:#5c3d05}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0}
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px 16px 14px;box-shadow:0 2px 10px rgba(91,79,207,.05);position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--accent,var(--brand))}
+.kpi .l{font-size:11.5px;color:var(--text3);font-weight:600;margin-bottom:8px}
+.kpi .v{font-size:25px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .m{font-size:11.5px;color:var(--text2);margin-top:6px}
+
+/* CARDS */
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(91,79,207,.05);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card-t{font-size:14.5px;font-weight:700}
+.card-s{font-size:11.5px;color:var(--text3)}
+.seg{display:inline-flex;background:var(--s2);border-radius:8px;padding:2px}
+.seg button{border:none;background:transparent;padding:5px 10px;font-size:12px;border-radius:6px;cursor:pointer;color:var(--text2)}
+.seg button.on{background:var(--s1);color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chart-box{position:relative;height:280px}
+.chart-box.sm{height:230px}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--text3);font-size:13px;text-align:center;padding:10px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;color:var(--text3);font-weight:700;text-align:right;padding:10px 10px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;background:var(--s1)}
+th:hover{color:var(--text)}
+th.sorted{color:var(--brand)}
+td{padding:11px 10px;border-bottom:1px solid var(--s3);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.name{white-space:normal;min-width:260px;font-weight:600}
+tr:hover td{background:#fafbff}
+tfoot td{font-weight:800;background:var(--s2);border-top:2px solid var(--border2)}
+.num{text-align:left;direction:ltr}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.b-on{background:rgba(16,185,129,.12);color:#047857}
+.b-off{background:var(--s2);color:var(--text3)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;margin-left:4px;margin-top:4px}
+.t-forms{background:rgba(91,79,207,.1);color:var(--c-forms)}
+.t-wa{background:rgba(22,163,74,.1);color:var(--c-wa)}
+.t-rm{background:rgba(245,158,11,.14);color:#b45309}
+.period{font-size:11px;color:var(--text3);font-weight:400;margin-top:3px}
+.bar-cell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.minibar{height:6px;border-radius:3px;background:var(--brand);opacity:.75}
+
+.foot{margin-top:18px;font-size:11.5px;color:var(--text3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:100;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media (max-width:640px){.wrap{padding:16px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:21px}.date-pop{min-width:0;width:calc(100vw - 40px)}.date-grid{grid-template-columns:1fr}.date-grid .presets{border-left:none;border-bottom:1px solid var(--border);padding:0 0 8px}.fbar{position:static}}
+@media print{.fbar,.h-actions{display:none}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="brand">
+      <div class="logo">MR</div>
+      <div>
+        <div class="h-title">Miami Residence — דשבורד קמפיינים</div>
+        <div class="h-sub" id="hSub">Meta Ads · טפסי לידים ווואטסאפ</div>
+      </div>
+    </div>
+    <div class="h-actions">
+      <label class="btn btn-primary" title="ייצוא מ-Ads Manager (xlsx / csv)">
+        ⬆ העלאת קובץ נתונים
+        <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" multiple hidden>
+      </label>
+      <button class="btn" onclick="exportCSV()">⬇ ייצוא CSV</button>
+      <button class="btn" onclick="window.print()">🖨 הדפסה</button>
+      <button class="btn" onclick="resetData()" title="חזרה לנתוני ברירת המחדל">↺ איפוס</button>
+    </div>
+  </div>
+
+  <!-- FILTER BAR (Google Ads style) -->
+  <div class="fbar" id="fbar">
+    <span class="ico">⚲</span>
+    <div class="chip date" id="dateChip" onclick="togglePop('datePop',event)">
+      📅 <span id="dateLabel">כל התקופה</span> ▾
+      <div class="pop date-pop" id="datePop" onclick="event.stopPropagation()">
+        <div class="date-grid">
+          <div class="presets" id="presetList"></div>
+          <div>
+            <h4>בחירת חודשים</h4>
+            <div class="months" id="monthGrid"></div>
+            <div class="custom">
+              מתאריך <input type="date" id="dFrom"> עד <input type="date" id="dTo">
+              <button class="btn" style="padding:6px 10px" onclick="applyCustom()">החל</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span id="filterChips" style="display:contents"></span>
+    <div class="chip add" id="addChip" onclick="togglePop('addPop',event)">＋ הוספת מסנן
+      <div class="pop" id="addPop" onclick="event.stopPropagation()"></div>
+    </div>
+    <input class="search" id="search" placeholder="חיפוש קמפיין…" oninput="state.q=this.value;render()">
+    <span class="clear-all" id="clearAll" onclick="clearFilters()" style="display:none">ניקוי הכל</span>
+  </div>
+
+  <div class="notice" id="notice"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="card-t">ביצועים לפי חודש</div><div class="card-s" id="monthSub">הוצאה ותוצאות בכל חודש</div></div>
+        <div class="seg" id="mSeg">
+          <button class="on" data-m="spend">הוצאה</button>
+          <button data-m="results">תוצאות</button>
+          <button data-m="cpr">עלות לתוצאה</button>
+        </div>
+      </div>
+      <div class="chart-box" id="monthBox"><canvas id="monthChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">פילוח תוצאות</div><div class="card-s">לידים מטפסים מול שיחות וואטסאפ</div></div></div>
+      <div class="chart-box"><canvas id="mixChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="card-t">השוואת קמפיינים</div><div class="card-s" id="cmpSub"></div></div>
+        <div class="seg" id="cSeg">
+          <button class="on" data-m="spend">הוצאה</button>
+          <button data-m="results">תוצאות</button>
+          <button data-m="cpr">עלות לתוצאה</button>
+          <button data-m="cpm">CPM</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="cmpChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="card-t">חלוקת תקציב לפי סוג</div><div class="card-s">טפסים / וואטסאפ / רימרקטינג</div></div></div>
+      <div class="chart-box"><canvas id="typeChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div><div class="card-t">טבלת קמפיינים</div><div class="card-s" id="tblSub"></div></div>
+      <div class="seg" id="gSeg">
+        <button class="on" data-g="campaign">לפי קמפיין</button>
+        <button data-g="month">לפי חודש</button>
+        <button data-g="type">לפי סוג</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </div>
+
+  <div class="foot">
+    <span id="srcInfo"></span>
+    <span>הנתונים נשמרים בדפדפן הזה בלבד · מקור: Meta Ads Manager</span>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DEFAULT DATA — Meta Ads Manager, broken down by month (Aug–30 Nov 2026), updated 28.12.2026.
+// November for the video campaign = full-period export (22.11) minus October, so totals match the export.
+// Update 28.12.2026: added 23–30 Nov for the video campaign (17 leads, ₪2,378.90). December 2026: no activity — all campaigns off, ₪0 spend.
+// ============================================================
+const DEFAULT_ROWS = [
+  {start:'2026-08-01',end:'2026-08-31',campaign:'| Miami Residence | Forms | 07.10.26',status:'inactive',results:26,indicator:'actions:leadgen.other',budget:50,spend:1195.97,impressions:22202,reach:10354},
+  {start:'2026-09-01',end:'2026-09-30',campaign:'| Miami Residence | Forms | 07.10.26',status:'inactive',results:6,indicator:'actions:leadgen.other',budget:50,spend:1260.29,impressions:18847,reach:8606},
+  {start:'2026-10-01',end:'2026-10-31',campaign:'| Miami Residence | Forms | 07.10.26',status:'inactive',results:23,indicator:'actions:leadgen.other',budget:50,spend:2191.56,impressions:43246,reach:16796},
+  {start:'2026-10-01',end:'2026-10-31',campaign:'Miami Residence | טפסים | וידאו ופוסטר | 18.10.26',status:'active',results:42,indicator:'actions:leadgen.other',budget:500,spend:4378.36,impressions:70931,reach:25101},
+  {start:'2026-10-01',end:'2026-10-31',campaign:'Miami Residence | רימרקטינג | תכנית אירוח | טופס סינון | 50 ליום | 22.10.26',status:'inactive',results:0,indicator:'actions:leadgen.other',budget:60,spend:64.02,impressions:616,reach:353},
+  {start:'2026-10-01',end:'2026-10-31',campaign:'קו ראשון לים  | וואטסאפ | 14.10',status:'inactive',results:21,indicator:'actions:onsite_conversion.messaging_conversation_started_7d',budget:270,spend:277.80,impressions:7545,reach:5402},
+  {start:'2026-10-01',end:'2026-10-31',campaign:'| Miami Residence | WhatsApp | 07.10.26',status:'inactive',results:95,indicator:'actions:onsite_conversion.messaging_conversation_started_7d',budget:150,spend:2181.72,impressions:47166,reach:20154},
+  {start:'2026-11-01',end:'2026-11-22',campaign:'Miami Residence | טפסים | וידאו ופוסטר | 18.10.26',status:'active',results:74,indicator:'actions:leadgen.other',budget:500,spend:8000.80,impressions:128100,reach:43230},
+  {start:'2026-11-23',end:'2026-11-30',campaign:'Miami Residence | טפסים | וידאו ופוסטר | 18.10.26',status:'inactive',results:17,indicator:'actions:leadgen.other',budget:500,spend:2378.90,impressions:15144,reach:7798},
+  {start:'2026-11-01',end:'2026-11-22',campaign:'Miami Residence | רימרקטינג | תכנית אירוח | טופס סינון | 50 ליום | 22.10.26',status:'inactive',results:1,indicator:'actions:leadgen.other',budget:60,spend:238.47,impressions:2975,reach:1510},
+];
+const STORE_KEY='miami_residence_rows_v2';
+const HE_MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const TYPE_META={forms:{label:'טפסים',cls:'t-forms',color:'#5b4fcf'},wa:{label:'וואטסאפ',cls:'t-wa',color:'#16a34a'},rm:{label:'רימרקטינג',cls:'t-rm',color:'#f59e0b'}};
+const PALETTE=['#5b4fcf','#16a34a','#0ea5a4','#f59e0b','#e11d74','#3b82f6','#8b5cf6','#84cc16'];
+
+let rows=load();
+const state={from:null,to:null,dateLabel:'כל התקופה',campaigns:new Set(),types:new Set(),statuses:new Set(),results:new Set(),q:'',group:'campaign',sort:{k:'spend',d:-1},mMetric:'spend',cMetric:'spend'};
+const charts={};
+
+// ============================================================
+// UTILS
+// ============================================================
+function load(){try{const r=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(Array.isArray(r)&&r.length)return r;}catch(e){}return DEFAULT_ROWS.map(r=>({...r}));}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(rows));}catch(e){}}
+const ILS=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const ILS2=n=>'₪'+n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const NUM=n=>Math.round(n).toLocaleString('he-IL');
+const dash=v=>(v===null||v===undefined||!isFinite(v))?'—':v;
+const d2s=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
+const fmtD=s=>{const [y,m,d]=s.split('-');return `${d}.${m}.${y.slice(2)}`;};
+const ym=s=>s.slice(0,7);
+const ymLabel=k=>{const [y,m]=k.split('-');return `${HE_MONTHS[+m-1]} ${y}`;};
+const lastDay=k=>{const [y,m]=k.split('-').map(Number);return d2s(new Date(y,m,0));};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600);}
+
+function typeOf(r){
+  const n=r.campaign.toLowerCase();
+  if(n.includes('רימרקטינג')||n.includes('remarketing')||n.includes('retarget'))return 'rm';
+  if((r.indicator||'').includes('messaging')||n.includes('whatsapp')||n.includes('וואטסאפ'))return 'wa';
+  return 'forms';
+}
+function resultKind(r){return (r.indicator||'').includes('messaging')?'wa':'lead';}
+function cleanName(n){return n.replace(/^\s*\|\s*/,'').replace(/\s{2,}/g,' ').trim();}
+function isSingleMonth(r){return ym(r.start)===ym(r.end);}
+
+// ============================================================
+// FILTERING — overlap with date range, prefer finest-grained rows
+// ============================================================
+function passes(r){
+  const q=state.q.trim().toLowerCase();
+  if(state.campaigns.size&&!state.campaigns.has(r.campaign))return false;
+  if(state.types.size&&!state.types.has(typeOf(r)))return false;
+  if(state.statuses.size&&!state.statuses.has(r.status))return false;
+  if(state.results.size&&!state.results.has(resultKind(r)))return false;
+  if(q&&!r.campaign.toLowerCase().includes(q))return false;
+  return true;
+}
+// ---- date helpers
+const DAY=86400000;
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/DAY)+1; // inclusive
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d2s(d);};
+const maxS=(a,b)=>a>b?a:b, minS=(a,b)=>a<b?a:b;
+const METRICS=['spend','results','impressions','reach'];
+function scaled(r,start,end,f,est){const o={...r,start,end,est:est||r.est||f!==1};METRICS.forEach(k=>o[k]=r[k]*f);return o;}
+// split an interval into calendar-month pieces, distributing metrics by days
+function splitMonths(r,start,end,totals,est){
+  const out=[];const tot=days(start,end);let s=start;
+  while(s<=end){const e=minS(lastDay(ym(s)),end);const f=days(s,e)/tot;
+    const o={...r,start:s,end:e,est};METRICS.forEach(k=>o[k]=totals[k]*f);out.push(o);s=addDays(e,1);}
+  return out;
+}
+// Build non-overlapping, month-level rows. Real (finer) rows win; a summary row that
+// contains them contributes only its remainder, spread over the days not covered.
+function effectiveRows(){
+  const byC={};rows.forEach(r=>(byC[r.campaign]||(byC[r.campaign]=[])).push(r));
+  const out=[];
+  Object.values(byC).forEach(list=>{
+    const sorted=[...list].sort((a,b)=>days(a.start,a.end)-days(b.start,b.end));
+    const acc=[];
+    for(const r of sorted){
+      const ov=acc.filter(x=>x.end>=r.start&&x.start<=r.end);
+      if(ov.some(x=>x.start<r.start||x.end>r.end))continue; // partial overlap: ambiguous, skip
+      if(isSingleMonth(r)&&!ov.length){acc.push(r);out.push(r);continue;}
+      const st=r.start;
+      const rem={};METRICS.forEach(k=>rem[k]=Math.max(0,r[k]-ov.reduce((a,x)=>a+x[k],0)));
+      // uncovered intervals within [st, r.end]
+      const gaps=[];let cur=st;
+      [...ov].sort((a,b)=>a.start<b.start?-1:1).forEach(x=>{if(x.start>cur)gaps.push([cur,minS(addDays(x.start,-1),r.end)]);cur=maxS(cur,addDays(x.end,1));});
+      if(cur<=r.end)gaps.push([cur,r.end]);
+      const gd=gaps.reduce((a,[s,e])=>a+(e>=s?days(s,e):0),0);
+      acc.push(r);
+      if(!gd)continue;
+      // exact when real rows leave exactly one single-month gap (summary minus known months)
+      const exact=ov.length>0&&gaps.length===1&&isSingleMonth({start:gaps[0][0],end:gaps[0][1]});
+      gaps.forEach(([s,e])=>{if(e<s)return;const f=days(s,e)/gd;const t={};METRICS.forEach(k=>t[k]=rem[k]*f);
+        out.push(...splitMonths(r,s,e,t,!exact));});
+    }
+  });
+  return out;
+}
+function filtered(){
+  let list=effectiveRows().filter(passes);
+  if(state.from||state.to){
+    const f=state.from||'0000-00-00',t=state.to||'9999-99-99';
+    list=list.filter(r=>r.end>=f&&r.start<=t).map(r=>{
+      const s=maxS(r.start,f),e=minS(r.end,t);
+      return (s===r.start&&e===r.end)?r:scaled(r,s,e,days(s,e)/days(r.start,r.end),true);});
+  }
+  return list;
+}
+function agg(list){
+  const a={spend:0,results:0,leads:0,wa:0,impressions:0,reach:0,budget:0,n:list.length};
+  const seenBudget=new Set();
+  list.forEach(r=>{a.spend+=r.spend;a.results+=r.results;a.impressions+=r.impressions;a.reach+=r.reach;
+    if(resultKind(r)==='wa')a.wa+=r.results;else a.leads+=r.results;
+    if(r.status==='active'&&!seenBudget.has(r.campaign)){seenBudget.add(r.campaign);a.budget+=r.budget||0;}});
+  a.cpr=a.results?a.spend/a.results:null;
+  a.cpm=a.impressions?a.spend/a.impressions*1000:null;
+  a.freq=a.reach?a.impressions/a.reach:null;
+  return a;
+}
+function sumBy(list,key){const kind=list.filter(r=>resultKind(r)===key);const s=kind.reduce((x,r)=>x+r.spend,0),n=kind.reduce((x,r)=>x+r.results,0);return n?s/n:null;}
+
+// ============================================================
+// FILTER BAR
+// ============================================================
+function allMonths(){
+  const set=new Set(effectiveRows().map(r=>ym(r.start)));
+  // pad one month on each side so empty months can still be picked
+  const s=[...set].sort();if(!s.length)return s;
+  const shift=(k,n)=>{const [y,m]=k.split('-').map(Number);const d=new Date(y,m-1+n,1);return d2s(d).slice(0,7);};
+  return [shift(s[0],-1),...s,shift(s[s.length-1],1)].filter((v,i,a)=>a.indexOf(v)===i);
+}
+function monthsWithData(){return new Set(effectiveRows().map(r=>ym(r.start)));}
+function buildDatePop(){
+  const today=new Date();const tm=d2s(new Date(today.getFullYear(),today.getMonth(),1)).slice(0,7);
+  const pm=d2s(new Date(today.getFullYear(),today.getMonth()-1,1)).slice(0,7);
+  const days=n=>{const f=new Date();f.setDate(f.getDate()-n+1);return d2s(f);};
+  const presets=[
+    ['כל התקופה',null,null],
+    ['החודש',tm+'-01',d2s(today)],
+    ['החודש שעבר',pm+'-01',lastDay(pm)],
+    ['7 ימים אחרונים',days(7),d2s(today)],
+    ['30 ימים אחרונים',days(30),d2s(today)],
+    ['90 ימים אחרונים',days(90),d2s(today)],
+    ['השנה',today.getFullYear()+'-01-01',d2s(today)],
+  ];
+  document.getElementById('presetList').innerHTML='<h4>טווחים מהירים</h4>'+presets.map((p,i)=>`<div class="opt ${state.dateLabel===p[0]?'on':''}" onclick="setRange(${p[1]?`'${p[1]}'`:'null'},${p[2]?`'${p[2]}'`:'null'},'${p[0]}')">${p[0]}</div>`).join('');
+  const has=monthsWithData();
+  const ms=allMonths();
+  const selM=(state.from&&state.to)?ms.filter(k=>k+'-01'>=state.from&&lastDay(k)<=state.to):[];
+  document.getElementById('monthGrid').innerHTML=ms.map(k=>`<button class="mbtn ${has.has(k)?'has':''} ${selM.includes(k)?'on':''}" onclick="pickMonth('${k}',event)" title="${has.has(k)?'יש נתונים חודשיים':'אין פילוח חודשי עדיין'}">${ymLabel(k)}</button>`).join('');
+  document.getElementById('dFrom').value=state.from||'';document.getElementById('dTo').value=state.to||'';
+}
+let monthAnchor=null;
+function pickMonth(k,ev){
+  // shift-click (or second click) extends a range, like Google's picker
+  if(ev.shiftKey&&monthAnchor){const a=monthAnchor<k?monthAnchor:k,b=monthAnchor<k?k:monthAnchor;
+    setRange(a+'-01',lastDay(b),`${ymLabel(a)} – ${ymLabel(b)}`,true);}
+  else{monthAnchor=k;setRange(k+'-01',lastDay(k),ymLabel(k),true);}
+}
+function setRange(f,t,label,keepOpen){state.from=f;state.to=t;state.dateLabel=label;if(!keepOpen)closePops();render();}
+function applyCustom(){const f=document.getElementById('dFrom').value||null,t=document.getElementById('dTo').value||null;
+  if(f&&t&&f>t){toast('תאריך ההתחלה מאוחר מתאריך הסיום');return;}
+  setRange(f,t,(f||t)?`${f?fmtD(f):'…'} – ${t?fmtD(t):'…'}`:'כל התקופה');}
+
+const FILTER_DEFS={
+  campaigns:{label:'קמפיין',opts:()=>[...new Set(rows.map(r=>r.campaign))].map(c=>[c,cleanName(c)])},
+  types:{label:'סוג קמפיין',opts:()=>Object.entries(TYPE_META).filter(([k])=>rows.some(r=>typeOf(r)===k)).map(([k,v])=>[k,v.label])},
+  statuses:{label:'סטטוס',opts:()=>[['active','פעיל'],['inactive','לא פעיל']]},
+  results:{label:'סוג תוצאה',opts:()=>[['lead','לידים (טופס)'],['wa','שיחות וואטסאפ']]},
+};
+function buildChips(){
+  const box=document.getElementById('filterChips');
+  box.innerHTML=Object.entries(FILTER_DEFS).filter(([k])=>state[k].size).map(([k,d])=>{
+    const map=Object.fromEntries(d.opts());const vals=[...state[k]].map(v=>map[v]||v);
+    const txt=vals.length>1?`${vals.length} נבחרו`:vals[0];
+    return `<div class="chip" onclick="togglePop('pop_${k}',event)">${d.label}: <b>${esc(txt.length>34?txt.slice(0,34)+'…':txt)}</b>
+      <span class="x" onclick="event.stopPropagation();state['${k}'].clear();render()">✕</span>
+      <div class="pop" id="pop_${k}" onclick="event.stopPropagation()">${optList(k)}</div></div>`;}).join('');
+  document.getElementById('addPop').innerHTML='<h4>סינון לפי</h4>'+Object.entries(FILTER_DEFS).map(([k,d])=>`<div class="opt" onclick="openFilter('${k}')">${d.label} <span class="cnt">›</span></div>`).join('');
+  const any=Object.keys(FILTER_DEFS).some(k=>state[k].size)||state.q||state.from||state.to;
+  document.getElementById('clearAll').style.display=any?'':'none';
+  document.getElementById('dateLabel').textContent=state.dateLabel;
+}
+function optList(k){
+  const base=rows;
+  return `<h4>${FILTER_DEFS[k].label}</h4>`+FILTER_DEFS[k].opts().map(([v,l])=>{
+    const cnt=base.filter(r=>({campaigns:r.campaign,types:typeOf(r),statuses:r.status,results:resultKind(r)})[k]===v).length;
+    return `<label class="opt ${state[k].has(v)?'on':''}"><input type="checkbox" ${state[k].has(v)?'checked':''} onchange="toggleVal('${k}',this.dataset.v,this.checked)" data-v="${esc(v)}"> ${esc(l)} <span class="cnt">${cnt}</span></label>`;}).join('');
+}
+function toggleVal(k,v,on){on?state[k].add(v):state[k].delete(v);const id='pop_'+k;render();const p=document.getElementById(id);if(p)p.classList.add('show');}
+function openFilter(k){
+  const pop=document.getElementById('addPop');
+  pop.innerHTML=`<div class="opt" onclick="buildChips();document.getElementById('addPop').classList.add('show')">‹ חזרה</div>`+optList(k).replace(/toggleVal\('/g,"toggleValAdd('");
+}
+function toggleValAdd(k,v,on){on?state[k].add(v):state[k].delete(v);render();const p=document.getElementById('pop_'+k);if(p)p.classList.add('show');}
+function togglePop(id,ev){ev&&ev.stopPropagation();const el=document.getElementById(id);const was=el.classList.contains('show');closePops();if(!was){if(id==='datePop')buildDatePop();el.classList.add('show');}}
+function closePops(){document.querySelectorAll('.pop.show').forEach(p=>p.classList.remove('show'));}
+document.addEventListener('click',closePops);
+function clearFilters(){Object.keys(FILTER_DEFS).forEach(k=>state[k].clear());state.q='';document.getElementById('search').value='';setRange(null,null,'כל התקופה');}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){
+  buildChips();
+  const list=filtered();
+  const a=agg(list);
+  renderNotice(list);
+  renderKPIs(a,list);
+  renderMonthChart();
+  renderMix(a);
+  renderCompare(list);
+  renderType(list);
+  renderTable(list);
+  const periods=[...new Set(rows.map(r=>r.start+'|'+r.end))];
+  const minS=rows.reduce((m,r)=>r.start<m?r.start:m,'9999'),maxE=rows.reduce((m,r)=>r.end>m?r.end:m,'0000');
+  document.getElementById('hSub').textContent=`Meta Ads · ${fmtD(minS)} – ${fmtD(maxE)} · ${new Set(rows.map(r=>r.campaign)).size} קמפיינים`;
+  document.getElementById('srcInfo').textContent=`${rows.length} שורות נתונים · ${periods.length} תקופות דיווח`;
+}
+
+function renderNotice(list){
+  const el=document.getElementById('notice');
+  const rangeSet=state.from||state.to;
+  const est=list.some(r=>r.est);
+  const summary=rows.filter(r=>!isSingleMonth(r));
+  let html='';
+  if(rangeSet&&!list.length){
+    html=`<span>ℹ️</span><div>אין פעילות קמפיינים בטווח <b>${esc(state.dateLabel)}</b>. הנתונים מתחילים ב-${fmtD(effectiveRows().reduce((m,r)=>r.start<m?r.start:m,'9999-99-99'))}.</div>`;
+  } else if(est){
+    html=`<span>≈</span><div>חלק מהמספרים הם <b>הערכה</b>: הקובץ הוא סיכום מצטבר${summary.length?` (${fmtD(summary[0].start)}–${fmtD(summary[0].end)})`:''}, ולכן הוא מחולק באופן יחסי לפי ימים. לנתונים מדויקים: ב-Ads Manager בחרו <b>פירוט ← לפי זמן ← חודש</b>, ייצאו ל-Excel והעלו כאן. הנתונים האמיתיים יחליפו את ההערכה אוטומטית.</div>`;
+  }
+  el.innerHTML=html;el.classList.toggle('show',!!html);
+}
+
+function renderKPIs(a,list){
+  const cpl=sumBy(list,'lead'),cpw=sumBy(list,'wa');
+  const k=[
+    {l:'הוצאה כוללת',v:ILS(a.spend),m:a.budget?`תקציב יומי פעיל: ${ILS(a.budget)}`:'אין קמפיין פעיל',c:'#5b4fcf'},
+    {l:'סה״כ תוצאות',v:NUM(a.results),m:`${NUM(a.leads)} לידים · ${NUM(a.wa)} שיחות`,c:'#0ea5a4'},
+    {l:'עלות לליד (טופס)',v:cpl?ILS2(cpl):'—',m:`${NUM(a.leads)} לידים מטפסים`,c:'#5b4fcf'},
+    {l:'עלות לשיחת וואטסאפ',v:cpw?ILS2(cpw):'—',m:`${NUM(a.wa)} שיחות שהתחילו`,c:'#16a34a'},
+    {l:'חשיפות',v:NUM(a.impressions),m:`CPM ${a.cpm?ILS2(a.cpm):'—'}`,c:'#f59e0b'},
+    {l:'תפוצה (סכום)',v:NUM(a.reach),m:`תדירות ${a.freq?a.freq.toFixed(2):'—'}`,c:'#e11d74'},
+  ];
+  const ap=(state.from||state.to)&&list.some(r=>r.est)?'<span title="הערכה" style="color:var(--text3);font-weight:500">≈</span>':'';
+  document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi" style="--accent:${x.c}"><div class="l">${x.l}</div><div class="v">${x.v==='—'?x.v:ap+x.v}</div><div class="m">${x.m}</div></div>`).join('');
+}
+
+Chart.defaults.font.family="'Heebo',sans-serif";Chart.defaults.color='#4b5280';Chart.defaults.borderColor='#eceff6';
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
+const tipILS={callbacks:{label:c=>` ${c.dataset.label||c.label}: ${ILS2(c.parsed.y??c.parsed)}`}};
+
+function renderMonthChart(){
+  const box=document.getElementById('monthBox');
+  const list=filtered();
+  if(!list.length){
+    if(charts.monthChart){charts.monthChart.destroy();delete charts.monthChart;}
+    box.innerHTML=`<div class="empty"><div style="font-size:28px">📆</div><div><b>אין נתונים בטווח שנבחר</b></div><div>בחרו טווח תאריכים אחר או נקו את המסננים</div></div><canvas id="monthChart" style="display:none"></canvas>`;
+    document.getElementById('monthSub').textContent='אין נתונים';return;
+  }
+  if(!box.querySelector('canvas')||box.querySelector('.empty'))box.innerHTML='<canvas id="monthChart"></canvas>';
+  const months=[...new Set(list.map(r=>ym(r.start)))].sort();
+  const camps=[...new Set(list.map(r=>r.campaign))];
+  const m=state.mMetric;
+  const anyEst=list.some(r=>r.est);
+  document.getElementById('monthSub').textContent=`${months.length} חודשים · ${camps.length} קמפיינים`+(anyEst?' · עמודה בהירה = הערכה':'');
+  if(m==='cpr'){
+    const types=['lead','wa'];
+    mk('monthChart',{type:'line',data:{labels:months.map(ymLabel),datasets:types.map((t,i)=>({label:t==='lead'?'עלות לליד':'עלות לשיחה',
+      data:months.map(k=>{const l=list.filter(r=>ym(r.start)===k&&resultKind(r)===t);const s=l.reduce((a,r)=>a+r.spend,0),n=l.reduce((a,r)=>a+r.results,0);return n?+(s/n).toFixed(2):null;}),
+      borderColor:i?'#16a34a':'#5b4fcf',backgroundColor:i?'#16a34a':'#5b4fcf',tension:.3,spanGaps:true,pointRadius:4}))},
+      options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:tipILS},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₪'+v}}}}});
+    return;
+  }
+  mk('monthChart',{type:'bar',data:{labels:months.map(ymLabel),datasets:camps.map((c,i)=>({label:cleanName(c),
+    data:months.map(k=>list.filter(r=>r.campaign===c&&ym(r.start)===k).reduce((a,r)=>a+r[m],0)),
+    backgroundColor:months.map(k=>PALETTE[i%PALETTE.length]+(list.some(r=>r.campaign===c&&ym(r.start)===k&&r.est)?'80':'')),borderRadius:4,maxBarThickness:46}))},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${m==='spend'?ILS2(c.parsed.y):NUM(c.parsed.y)}${list.some(r=>r.campaign===camps[c.datasetIndex]&&ym(r.start)===months[c.dataIndex]&&r.est)?' (הערכה)':''}`}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>m==='spend'?'₪'+NUM(v):v}}}}});
+}
+
+function renderMix(a){
+  mk('mixChart',{type:'doughnut',data:{labels:['לידים מטפסים','שיחות וואטסאפ'],datasets:[{data:[a.leads,a.wa],backgroundColor:['#5b4fcf','#16a34a'],borderWidth:2,borderColor:'#fff'}]},
+    options:{maintainAspectRatio:false,cutout:'66%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>` ${c.label}: ${NUM(c.parsed)} (${a.results?Math.round(c.parsed/a.results*100):0}%)`}}}},
+    plugins:[{id:'center',afterDraw(ch){const{ctx,chartArea:{left,right,top,bottom}}=ch;const x=(left+right)/2,y=(top+bottom)/2;ctx.save();ctx.textAlign='center';ctx.fillStyle='#1a1d2e';ctx.font="700 26px Heebo";ctx.fillText(NUM(a.results),x,y+4);ctx.fillStyle='#8b91b0';ctx.font="12px Heebo";ctx.fillText('תוצאות',x,y+22);ctx.restore();}}]});
+}
+
+function byCampaign(list){
+  const m={};list.forEach(r=>{const o=m[r.campaign]||(m[r.campaign]={campaign:r.campaign,status:r.status,indicator:r.indicator,budget:r.budget,spend:0,results:0,impressions:0,reach:0,periods:[]});
+    o.spend+=r.spend;o.results+=r.results;o.impressions+=r.impressions;o.reach+=r.reach;o.periods.push(r);});
+  return Object.values(m).map(o=>({...o,cpr:o.results?o.spend/o.results:null,cpm:o.impressions?o.spend/o.impressions*1000:null,freq:o.reach?o.impressions/o.reach:null}));
+}
+function renderCompare(list){
+  const m=state.cMetric;const data=byCampaign(list).sort((a,b)=>(b[m]||0)-(a[m]||0));
+  const lbl={spend:'הוצאה',results:'תוצאות',cpr:'עלות לתוצאה',cpm:'CPM'}[m];
+  document.getElementById('cmpSub').textContent=`${lbl} לכל קמפיין`;
+  mk('cmpChart',{type:'bar',data:{labels:data.map(d=>{const n=cleanName(d.campaign);return n.length>38?n.slice(0,38)+'…':n;}),
+    datasets:[{label:lbl,data:data.map(d=>d[m]===null?0:+d[m].toFixed(2)),backgroundColor:data.map(d=>TYPE_META[typeOf(d)].color),borderRadius:5,maxBarThickness:26}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>cleanName(data[c[0].dataIndex].campaign),label:c=>' '+lbl+': '+(m==='results'?NUM(c.parsed.x):ILS2(c.parsed.x))}}},
+      scales:{x:{beginAtZero:true,ticks:{callback:v=>m==='results'?v:'₪'+NUM(v)}},y:{position:'right',grid:{display:false},ticks:{font:{size:11}}}}}});
+}
+function renderType(list){
+  const keys=Object.keys(TYPE_META).filter(k=>list.some(r=>typeOf(r)===k));
+  const vals=keys.map(k=>list.filter(r=>typeOf(r)===k).reduce((a,r)=>a+r.spend,0));
+  const tot=vals.reduce((a,b)=>a+b,0);
+  mk('typeChart',{type:'doughnut',data:{labels:keys.map(k=>TYPE_META[k].label),datasets:[{data:vals,backgroundColor:keys.map(k=>TYPE_META[k].color),borderWidth:2,borderColor:'#fff'}]},
+    options:{maintainAspectRatio:false,cutout:'66%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>` ${c.label}: ${ILS(c.parsed)} (${tot?Math.round(c.parsed/tot*100):0}%)`}}}},
+    plugins:[{id:'center',afterDraw(ch){const{ctx,chartArea:{left,right,top,bottom}}=ch;const x=(left+right)/2,y=(top+bottom)/2;ctx.save();ctx.textAlign='center';ctx.fillStyle='#1a1d2e';ctx.font="700 22px Heebo";ctx.fillText(ILS(tot),x,y+4);ctx.fillStyle='#8b91b0';ctx.font="12px Heebo";ctx.fillText('הוצאה',x,y+22);ctx.restore();}}]});
+}
+
+// TABLE
+function tableRows(list){
+  if(state.group==='campaign')return byCampaign(list).map(o=>({...o,key:o.campaign}));
+  const groups={};
+  list.forEach(r=>{const k=state.group==='month'?ym(r.start):typeOf(r);
+    const o=groups[k]||(groups[k]={key:k,spend:0,results:0,impressions:0,reach:0,leads:0,wa:0,n:new Set()});
+    o.est=o.est||r.est;o.spend+=r.spend;o.results+=r.results;o.impressions+=r.impressions;o.reach+=r.reach;o.n.add(r.campaign);resultKind(r)==='wa'?o.wa+=r.results:o.leads+=r.results;});
+  return Object.values(groups).map(o=>({...o,n:o.n.size,cpr:o.results?o.spend/o.results:null,cpm:o.impressions?o.spend/o.impressions*1000:null,freq:o.reach?o.impressions/o.reach:null}));
+}
+function renderTable(list){
+  const data=tableRows(list);const s=state.sort;
+  data.sort((a,b)=>{const x=a[s.k],y=b[s.k];if(typeof x==='string')return s.d*x.localeCompare(y,'he');return s.d*((x??-1)-(y??-1));});
+  const maxSpend=Math.max(...data.map(d=>d.spend),1);
+  const g=state.group;
+  const cols=g==='campaign'
+    ?[['campaign','קמפיין'],['status','סטטוס'],['budget','תקציב יומי'],['spend','הוצאה'],['results','תוצאות'],['cpr','עלות לתוצאה'],['impressions','חשיפות'],['reach','תפוצה'],['cpm','CPM'],['freq','תדירות']]
+    :[['key',g==='month'?'חודש':'סוג'],['n','קמפיינים'],['spend','הוצאה'],['leads','לידים'],['wa','שיחות וואטסאפ'],['results','סה״כ תוצאות'],['cpr','עלות לתוצאה'],['impressions','חשיפות'],['cpm','CPM']];
+  const head='<thead><tr>'+cols.map(([k,l])=>`<th class="${s.k===k?'sorted':''}" onclick="sortBy('${k}')">${l}${s.k===k?(s.d<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead>';
+  const cell=(d,k)=>{
+    switch(k){
+      case 'campaign':{const t=TYPE_META[typeOf(d)];const kind=resultKind(d)==='wa'?'שיחות וואטסאפ':'לידים (טופס)';
+        const ps=[...d.periods].sort((a,b)=>a.start<b.start?-1:1);const per=ps.length?`${fmtD(ps[0].start)}–${fmtD(ps[ps.length-1].end)}`+(ps.some(p=>p.est)?' · כולל הערכה':''):'';
+        return `<td class="name">${esc(cleanName(d.campaign))}<div><span class="tag ${t.cls}">${t.label}</span><span class="tag" style="background:var(--s2);color:var(--text2)">${kind}</span></div><div class="period">${per}</div></td>`;}
+      case 'key':{const lab=g==='month'?ymLabel(d.key):TYPE_META[d.key].label;return `<td class="name">${lab}${d.est?' <span class="tag" style="background:#fff4e0;color:#b45309">הערכה</span>':''}</td>`;}
+      case 'status':return `<td>${d.status==='active'?'<span class="badge b-on">● פעיל</span>':'<span class="badge b-off">○ לא פעיל</span>'}</td>`;
+      case 'budget':return `<td class="num">${d.budget?ILS(d.budget):'—'}</td>`;
+      case 'spend':return `<td class="num"><div class="bar-cell"><span>${ILS2(d.spend)}</span><span class="minibar" style="width:${Math.max(3,d.spend/maxSpend*70)}px"></span></div></td>`;
+      case 'cpr':case 'cpm':return `<td class="num">${d[k]?ILS2(d[k]):'—'}</td>`;
+      case 'freq':return `<td class="num">${d.freq?d.freq.toFixed(2):'—'}</td>`;
+      default:return `<td class="num">${NUM(d[k]||0)}</td>`;
+    }
+  };
+  const body='<tbody>'+(data.length?data.map(d=>'<tr>'+cols.map(([k])=>cell(d,k)).join('')+'</tr>').join(''):`<tr><td colspan="${cols.length}" style="text-align:center;color:var(--text3);padding:30px">אין נתונים לסינון הנוכחי</td></tr>`)+'</tbody>';
+  const a=agg(list);
+  const tot={campaign:`סה״כ (${new Set(list.map(r=>r.campaign)).size})`,key:'סה״כ',n:new Set(list.map(r=>r.campaign)).size,status:'',budget:a.budget,spend:a.spend,results:a.results,leads:a.leads,wa:a.wa,cpr:a.cpr,impressions:a.impressions,reach:a.reach,cpm:a.cpm,freq:a.freq};
+  const foot='<tfoot><tr>'+cols.map(([k])=>{
+    if(k==='campaign'||k==='key')return `<td>${tot[k]}</td>`;if(k==='status')return '<td></td>';
+    if(k==='spend')return `<td class="num">${ILS2(tot.spend)}</td>`;
+    return cell(tot,k);}).join('')+'</tr></tfoot>';
+  document.getElementById('tbl').innerHTML=head+body+foot;
+  document.getElementById('tblSub').textContent=`${data.length} שורות · לחיצה על כותרת למיון`;
+}
+function sortBy(k){state.sort=state.sort.k===k?{k,d:-state.sort.d}:{k,d:-1};render();}
+
+// segmented controls
+function seg(id,key,attr){document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));state[key]=b.dataset[attr];render();});}
+seg('mSeg','mMetric','m');seg('cSeg','cMetric','m');seg('gSeg','group','g');
+document.getElementById('gSeg').addEventListener('click',()=>{state.sort=state.group==='month'?{k:'key',d:1}:{k:'spend',d:-1};render();});
+
+// ============================================================
+// IMPORT (Meta Ads Manager export, Hebrew or English headers)
+// ============================================================
+const COLS={
+  start:['הדיווח מתחיל','reporting starts','day','יום','חודש','month'],
+  end:['הדיווח מסתיים','reporting ends'],
+  campaign:['שם הקמפיין','campaign name'],
+  status:['הצגת קמפיין','campaign delivery','delivery'],
+  results:['תוצאות','results'],
+  indicator:['מחוון תוצאות','result indicator'],
+  budget:['תקציב סדרת מודעות','ad set budget','תקציב קמפיין','campaign budget'],
+  spend:['הסכום ששולם (ils)','amount spent (ils)','הסכום ששולם','amount spent'],
+  impressions:['חשיפות','impressions'],
+  reach:['תפוצה','reach'],
+};
+function toISO(v){
+  if(v instanceof Date)return d2s(v);
+  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;}
+  const s=String(v||'').trim();let m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if((m=s.match(/^(\d{4})-(\d{1,2})$/)))return `${m[1]}-${m[2].padStart(2,'0')}-01`;
+  if((m=s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;}
+  return null;
+}
+function parseSheet(json){
+  if(!json.length)return [];
+  const heads=Object.keys(json[0]);
+  const find=keys=>heads.find(h=>keys.includes(h.trim().toLowerCase()));
+  const map=Object.fromEntries(Object.entries(COLS).map(([k,v])=>[k,find(v)]));
+  if(!map.campaign||!map.spend)throw new Error('לא נמצאו עמודות "שם הקמפיין" / "הסכום ששולם"');
+  const n=v=>{const x=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(x)?x:0;};
+  return json.filter(r=>r[map.campaign]).map(r=>{
+    let start=toISO(r[map.start]),end=map.end?toISO(r[map.end]):null;
+    if(start&&!end){end=start;}
+    if(start&&end&&/^(חודש|month)$/i.test((map.start||'').trim())){end=lastDay(start.slice(0,7));}
+    const st=String(r[map.status]||'').toLowerCase();
+    return {start:start||'2026-01-01',end:end||start||'2026-12-31',campaign:String(r[map.campaign]),status:(st==='active'||st==='פעיל')?'active':'inactive',
+      results:n(r[map.results]),indicator:String(r[map.indicator]||''),budget:n(r[map.budget]),spend:n(r[map.spend]),impressions:n(r[map.impressions]),reach:n(r[map.reach])};
+  }).filter(r=>r.spend||r.impressions||r.results);
+}
+// a daily export (start===end) is rolled up into months
+function rollupDaily(list){
+  const daily=list.filter(r=>r.start===r.end),other=list.filter(r=>r.start!==r.end);
+  const m={};daily.forEach(r=>{const k=r.campaign+'|'+ym(r.start);const o=m[k]||(m[k]={...r,start:ym(r.start)+'-01',end:lastDay(ym(r.start)),spend:0,results:0,impressions:0,reach:0});
+    o.spend+=r.spend;o.results+=r.results;o.impressions+=r.impressions;o.reach+=r.reach;o.status=r.status;});
+  return other.concat(Object.values(m));
+}
+document.getElementById('fileIn').addEventListener('change',async e=>{
+  let added=0;
+  for(const f of e.target.files){
+    try{
+      const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});
+      for(const name of wb.SheetNames){
+        const parsed=rollupDaily(parseSheet(XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:''})));
+        parsed.forEach(r=>{const i=rows.findIndex(x=>x.campaign===r.campaign&&x.start===r.start&&x.end===r.end);if(i>=0)rows[i]=r;else rows.push(r);added++;});
+      }
+    }catch(err){toast(`שגיאה בקובץ ${f.name}: ${err.message}`);}
+  }
+  e.target.value='';
+  if(added){save();render();toast(`✓ נטענו ${added} שורות`);}
+});
+function resetData(){if(!confirm('לאפס לנתוני ברירת המחדל? נתונים שהועלו יימחקו מהדפדפן.'))return;rows=DEFAULT_ROWS.map(r=>({...r}));try{localStorage.removeItem(STORE_KEY);}catch(e){}clearFilters();toast('הנתונים אופסו');}
+
+function exportCSV(){
+  const list=filtered();
+  const h=['הערכה','תחילת דיווח','סיום דיווח','קמפיין','סוג','סטטוס','תוצאות','סוג תוצאה','עלות לתוצאה','הוצאה','חשיפות','תפוצה','CPM'];
+  const lines=list.map(r=>[r.est?'כן':'',r.start,r.end,cleanName(r.campaign),TYPE_META[typeOf(r)].label,r.status==='active'?'פעיל':'לא פעיל',r.results,resultKind(r)==='wa'?'שיחות וואטסאפ':'לידים',
+    r.results?(r.spend/r.results).toFixed(2):'',r.spend.toFixed(2),r.impressions,r.reach,r.impressions?(r.spend/r.impressions*1000).toFixed(2):'']);
+  const csv='﻿'+[h,...lines].map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='miami-residence.csv';a.click();
+}
+
+render();
+</script>
+</body>
+</html>
